@@ -152,6 +152,29 @@ $("go2").onclick=()=>enter($("custom").value);
 $("back").onclick=leave;
 $("send").onclick=send;
 $("msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send()});
-</script>
+<(function(){
+const st=document.createElement("style");
+st.textContent="#vis{font-size:13px;color:var(--sub);margin:0 0 6px}.pbtn{background:transparent;color:var(--ac);padding:12px 10px;font-size:20px}.im{max-width:240px;width:100%;border-radius:12px;display:block;cursor:pointer}.im.bl{filter:blur(18px)}.rp{background:transparent;color:var(--sub);font-size:12px;padding:2px 0;font-weight:400}";
+document.head.appendChild(st);
+const vis=document.createElement("div");vis.id="vis";$("home").insertBefore(vis,$("home").firstChild);
+let v="";try{v=localStorage.getItem("vid")||""}catch(e){}
+if(!/^[a-z0-9]{8,32}$/.test(v)){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem("vid",v)}catch(e){}}
+socket.emit("visit",v,s=>{if(s)vis.textContent="오늘 "+s.today.toLocaleString()+"명 · 누적 "+s.total.toLocaleString()+"명"});
+const pic=document.createElement("button");pic.className="pbtn";pic.textContent="📷";
+const file=document.createElement("input");file.type="file";file.accept="image/*";file.hidden=true;
+$("send").parentNode.insertBefore(pic,$("send"));$("send").parentNode.appendChild(file);
+pic.onclick=()=>file.click();
+file.onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!joined)return;
+const u=URL.createObjectURL(f),i=new Image();
+i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+const d=c.toDataURL("image/jpeg",.6);if(d.length>280000){alert("사진이 너무 커요. 다른 사진을 골라 주세요.");return}socket.emit("img",d)};
+i.onerror=()=>{URL.revokeObjectURL(u);alert("사진을 읽을 수 없어요.")};i.src=u};
+socket.on("img",m=>{if(!joined||!m||typeof m.d!=="string"||!m.d.startsWith("data:image/jpeg;base64,"))return;
+const mine=m.s===myId,d=document.createElement("div");d.className="m"+(mine?" me":"");
+if(!mine){const n=document.createElement("span");n.className="n";n.textContent=String(m.n).slice(0,12);d.appendChild(n)}
+const im=document.createElement("img");im.className="im"+(mine?"":" bl");im.src=m.d;im.onclick=()=>im.classList.remove("bl");d.appendChild(im);
+if(!mine){const r=document.createElement("button");r.className="rp";r.textContent="신고";r.onclick=()=>{socket.emit("report");im.remove();r.remove()};d.appendChild(r)}
+$("log").appendChild(d);$("log").scrollTop=1e9});
+})();/script>
 </body>
 </html>
