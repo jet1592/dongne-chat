@@ -9,6 +9,9 @@ const io = new Server(server, { maxHttpBufferSize: 1e4 });
 
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/healthz", (req, res) => res.send("ok"));
+app.get("/robots.txt", (req, res) => res.type("text/plain").send("User-agent: *\nAllow: /\nSitemap: https://dongne-chat.onrender.com/sitemap.xml\n"));
+app.get("/sitemap.xml", (req, res) => res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://dongne-chat.onrender.com/</loc></url></urlset>'));
+
 
 const BAD = /시발|씨발|병신/g; // 필요하면 단어를 더 추가하세요
 
